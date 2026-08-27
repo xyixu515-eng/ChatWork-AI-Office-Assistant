@@ -268,8 +268,4 @@ ChatWork
 
 ## License
 
-本项目基于 [MIT License](LICENSE) 开源。
-
-## 关于
-
-本项目为个人独立设计与实现的工程实践，持续迭代优化中。
+本项目基于 [MIT License](LICENSE) 开源。欢迎 Star / Fork，商业使用请保留许可证声明。
