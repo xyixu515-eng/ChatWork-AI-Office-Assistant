@@ -1,0 +1,43 @@
+# Maven
+target/
+*.jar
+*.war
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+
+# Logs
+logs/
+*.log
+
+# Upload
+upload/
+
+# Temp
+.m2_repo/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env.local
+.env.*.local
+
+# Local secrets (never commit real keys)
+src/main/resources/application-local.yml
+
+# IDE
+.vscode/
+.claude/
+.idea/
+
+# sandbox-local maven repo (build workaround, never commit)
+.m2repo/
+
+# build caches
+.npm-cache/
+node_modules/
+dist/
