@@ -23,31 +23,31 @@ ChatWork 是一个深度集成进企业办公场景的 **Agent 平台**：你在
 
 ## 项目预览
 
-**🖥 登录页（极光渐变 · Hero 文案）**
+**🖥 登录页**
 [![登录页](docs/images/01-login.png)](docs/images/01-login.png)
 
-**📊 工作台 · Dashboard（今日概览 + 快捷操作）**
+**📊 工作台 Dashboard**
 [![工作台](docs/images/02-dashboard.png)](docs/images/02-dashboard.png)
 
-**✅ 待办事项（5 条 Full 列表 · 状态胶囊）**
+**✅ 待办事项**
 [![待办事项](docs/images/03-todo-list.png)](docs/images/03-todo-list.png)
 
-**📝 审批管理 · 默认直达「待我审批」（4 条真实业务）**
+**📝 审批管理 · 待我审批**
 [![审批管理](docs/images/04-approval-list.png)](docs/images/04-approval-list.png)
 
-**👥 用户管理（7 位用户 Full 列表）**
+**👥 用户管理**
 [![用户管理](docs/images/05-user-dept.png)](docs/images/05-user-dept.png)
 
-**🏢 部门树（4 节点卡片 · 公司总部 + 3 子部门）**
+**🏢 部门树**
 [![部门树](docs/images/09-department-tree.png)](docs/images/09-department-tree.png)
 
-**🤖 AI 助手 · Function Calling 创建待办（3 秒闭环）**
+**🤖 AI 助手 · Function Calling**
 [![FC 创建待办](docs/images/06-ai-create-todo.png)](docs/images/06-ai-create-todo.png)
 
-**💬 研发周会群 · @AI 总结讨论（实时纪要）**
+**💬 研发周会群 · @AI 总结**
 [![群聊总结](docs/images/07-group-chat-summary.png)](docs/images/07-group-chat-summary.png)
 
-**📚 知识库 · AI 智能问答入口（初始态）**
+**📚 知识库 · AI 智能问答入口**
 [![知识库入口](docs/images/08-rag-knowledge.png)](docs/images/08-rag-knowledge.png)
 
 > 以上截图均来自本地真实运行（JDK21 + MongoDB + Redis + 百炼 qwen3.8-max），以「张经理」主管视角演示，种子数据已内置，启动即可复现。
