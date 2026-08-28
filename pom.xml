@@ -82,11 +82,17 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Spring AI Alibaba DashScope -->
+        <!-- Spring AI OpenAI 兼容模式（对接百炼 bailian compatible-mode/v1 标准接口）
+             说明：2026-08 DashScope 控制台已下线，整体迁移至百炼平台。
+             百炼官方长期支持 OpenAI 兼容接口（https://dashscope.aliyuncs.com/compatible-mode/v1），
+             包含 /chat/completions（含 tools/function calling、stream）和 /embeddings。
+             选用 Spring AI 1.0.0-M6（M6首次正式引入 org.springframework.ai.tool.annotation.Tool/ToolParam
+             标准注解，项目现有 tools 注解路径完全匹配无需修改）。
+             千问/qwen系列模型在兼容模式下通过 ChatClient + @Tool 无缝工作，业务代码零修改。 -->
         <dependency>
-            <groupId>com.alibaba.cloud.ai</groupId>
-            <artifactId>spring-ai-alibaba-starter</artifactId>
-            <version>1.0.0-M6.1</version>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-openai-spring-boot-starter</artifactId>
+            <version>1.0.0-M6</version>
         </dependency>
 
         <!-- Lombok -->

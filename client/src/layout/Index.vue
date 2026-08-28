@@ -227,107 +227,149 @@ const handleLogout = () => {
 .layout-container {
   width: 100%;
   height: 100vh;
+  background: var(--cw-bg);
 }
 
+/* ============================================================
+   Sidebar — 深 teal 品牌色，对比度高，一眼能记住
+   ============================================================ */
 .layout-aside {
-  background-color: #ffffff;
-  border-right: 1px solid #e8ebeb;
-  transition: width 0.28s;
+  position: relative;
+  background: linear-gradient(180deg, #0b3b37 0%, #0f5851 50%, #0f766e 100%);
+  border-right: none;
+  transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
   overflow: hidden;
+  box-shadow: 4px 0 24px -14px rgba(15, 118, 110, 0.35);
+}
+.layout-aside::before {
+  /* 顶栏 60px 高 Logo 区的渐变衔接 */
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 60px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.18), transparent);
+  pointer-events: none;
 }
 
 .logo {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   height: 60px;
   font-size: 18px;
   font-weight: 700;
-  color: var(--cw-primary-dark);
-  background-color: #ffffff;
-  border-bottom: 1px solid #f0f2f2;
+  color: #ffffff;
+  letter-spacing: 0.8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.logo-mini {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff; font-weight: 800;
+  border: 1px solid rgba(255,255,255,0.25);
 }
 
+/* 菜单：深色上的半透明玻璃质感 */
 .layout-menu {
   border-right: none;
-  background-color: #ffffff;
-  --el-menu-bg-color: #ffffff;
-  --el-menu-text-color: #4b5563;
-  --el-menu-hover-bg-color: var(--el-color-primary-light-9);
-  --el-menu-hover-text-color: var(--cw-primary);
-  --el-menu-active-color: var(--cw-primary);
+  background: transparent;
+  padding: 14px 10px;
+  --el-menu-bg-color: transparent;
+  --el-menu-text-color: rgba(255, 255, 255, 0.78);
+  --el-menu-hover-bg-color: rgba(255, 255, 255, 0.1);
+  --el-menu-hover-text-color: #ffffff;
+  --el-menu-active-color: #ffffff;
 }
 
-/* 选中项浅绿底、左侧品牌色条 */
+.layout-menu :deep(.el-menu-item) {
+  height: 48px !important;
+  line-height: 48px !important;
+  margin: 2px 0;
+  padding-left: 18px !important;
+  padding-right: 18px !important;
+  border-radius: 10px !important;
+  color: rgba(255, 255, 255, 0.8);
+  transition: background-color .15s ease, color .15s ease, transform .1s ease;
+}
+.layout-menu :deep(.el-menu-item:hover) {
+  color: #ffffff;
+}
+.layout-menu :deep(.el-menu-item:hover) {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+/* 选中态：浅 teal 圆角底 + 左侧品牌色小条 */
 .layout-menu :deep(.el-menu-item.is-active) {
-  background-color: var(--el-color-primary-light-9);
-  border-right: 3px solid var(--cw-primary);
+  background: rgba(20, 184, 166, 0.22) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 #14b8a6;
 }
 
+/* ============================================================
+   Main panel
+   ============================================================ */
 .layout-main {
-  background-color: #f0f2f5;
+  background: var(--cw-bg);
 }
 
 .layout-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 20px;
-  background-color: #ffffff;
-  box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+  height: 64px !important;
+  padding: 0 26px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--cw-border-soft);
 }
-
-.header-left {
-  display: flex;
-  align-items: center;
-}
-
 .collapse-icon {
   font-size: 20px;
   cursor: pointer;
-  transition: all 0.3s;
+  color: var(--cw-text-2);
+  transition: color .15s ease, transform .15s ease;
+  padding: 8px;
+  border-radius: 8px;
 }
-
 .collapse-icon:hover {
   color: var(--cw-primary);
+  background: var(--cw-primary-50);
 }
-
-.header-right {
-  display: flex;
-  align-items: center;
-}
-
 .user-info {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   cursor: pointer;
+  padding: 4px 6px 4px 4px;
+  border-radius: 9999px;
+  transition: background-color .15s ease;
 }
-
+.user-info:hover { background: var(--cw-bg); }
 .username {
   font-size: 14px;
-  color: #303133;
+  color: var(--cw-text-2);
+  font-weight: 500;
 }
 
 .layout-content {
-  padding: 20px;
+  padding: var(--cw-gutter);
   overflow-y: auto;
 }
 
-/* 路由过渡动画 */
+/* ============================================================
+   路由过渡动画（平滑淡入）
+   ============================================================ */
 .fade-transform-leave-active,
 .fade-transform-enter-active {
-  transition: all 0.2s;
+  transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
 }
-
 .fade-transform-enter-from {
   opacity: 0;
-  transform: translateX(-30px);
+  transform: translateY(6px);
 }
-
 .fade-transform-leave-to {
   opacity: 0;
-  transform: translateX(30px);
+  transform: translateY(-6px);
 }
 </style>
 

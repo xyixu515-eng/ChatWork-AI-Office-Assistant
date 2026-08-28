@@ -206,11 +206,13 @@ const userStore = useUserStore()
 const loading = ref(false)
 const tableData = ref<Approval[]>([])
 const total = ref(0)
-const activeTab = ref('submit') // 默认显示"我提交的"
+// 主管角色（如张经理）日常高频场景是"待我审批"，默认切 audit；
+// 普通员工提交审批时再手动切回 submit 即可。
+const activeTab = ref('audit')
 
 const queryParams = reactive({
   userId: userStore.userInfo?.id,
-  type: 1, // 1=我提交的, 2=待我审批
+  type: 2, // 1=我提交的, 2=待我审批 （与 activeTab='audit' 默认匹配）
   approvalType: undefined as number | undefined, // 审批类型筛选（请假/补卡/外出）
   page: 1,
   count: 10

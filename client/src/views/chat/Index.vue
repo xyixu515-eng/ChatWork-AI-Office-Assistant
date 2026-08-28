@@ -244,7 +244,7 @@
 import { ref, reactive, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Plus, Picture, Loading, Check } from '@element-plus/icons-vue'
-import { chat, createGroup } from '@/api/chat'
+import { chat, createGroup, listMyGroups } from '@/api/chat'
 import { uploadFile } from '@/api/upload'
 import { getUserList } from '@/api/user'
 import { createWebSocket, WebSocketClient } from '@/utils/websocket'
@@ -1606,9 +1606,31 @@ const scrollToBottom = () => {
   })
 }
 
-onMounted(() => {
+onMounted(async () => {
   // 加载用户列表
   loadUserList()
+  // 拉取当前用户加入的群聊，塞入会话列表（保证已有群不会在聊天侧边栏看不见）
+  try {
+    const res = await listMyGroups()
+    if (res.code === 200 && Array.isArray(res.data)) {
+      res.data.forEach(g => {
+        if (!g || !g.groupId) return
+        const exists = conversations.value.find(c => c.id === g.groupId)
+        if (exists) return
+        conversations.value.push({
+          id: g.groupId,
+          name: g.groupName || '群聊',
+          type: 'group',
+          lastMessage: '',
+          memberIds: g.memberIds || [],
+          creatorId: g.creatorId
+        })
+      })
+      console.log('[会话初始化] 加载我的群聊:', res.data.length, '个')
+    }
+  } catch (e) {
+    console.warn('[会话初始化] 加载我的群聊失败，不影响主流程:', e)
+  }
   // 自动连接 WebSocket
   initWebSocket()
   // 默认显示AI对话
@@ -1637,9 +1659,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .chat-page {
-  height: calc(100vh - 140px);
+  height: calc(100vh - 112px);
 }
-
 .chat-sidebar,
 .chat-main {
   height: 100%;
@@ -1647,6 +1668,14 @@ onBeforeUnmount(() => {
   flex-direction: column;
 }
 
+/* 会话列表卡片内边距去掉，卡片阴影由全局提供 */
+.chat-sidebar :deep(.el-card__body) {
+  padding: 0;
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
 .chat-main :deep(.el-card__body) {
   flex: 1;
   overflow: hidden;
@@ -1654,69 +1683,76 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
 }
+.chat-sidebar :deep(.el-card__header),
+.chat-main     :deep(.el-card__header) {
+  padding: 16px 20px !important;
+  border-bottom: 1px solid var(--cw-border-soft);
+}
 
 .sidebar-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  font-weight: 600;
+  color: var(--cw-text);
 }
 
 .conversation-list {
   overflow-y: auto;
-  height: calc(100% - 60px);
+  padding: 8px;
+  flex: 1;
 }
 
 .section-title {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 16px 8px;
-  font-size: 13px;
+  padding: 12px 12px 6px;
+  font-size: 12px;
   font-weight: 600;
-  color: #606266;
-  background-color: #f5f7fa;
-  border-bottom: 1px solid #e4e7ed;
+  letter-spacing: 0.5px;
+  color: var(--cw-text-3);
+  text-transform: uppercase;
 }
 
 .user-count {
   font-size: 12px;
-  color: #909399;
+  color: var(--cw-text-4);
   font-weight: normal;
 }
 
 .conversation-item {
   display: flex;
   align-items: center;
-  padding: 12px 16px;
+  padding: 10px 12px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.15s ease;
   gap: 12px;
+  border-radius: 12px;
+  margin-bottom: 2px;
 }
-
 .conversation-item:hover {
-  background-color: #f5f7fa;
+  background-color: #f1f5f9;
 }
-
 .conversation-item.active {
-  background-color: #ecf5ff;
-  border-left: 3px solid #409eff;
+  background: linear-gradient(90deg, rgba(13,148,136,0.12), rgba(13,148,136,0.04));
+  outline: 1px solid rgba(13, 148, 136, 0.2);
 }
-
 
 .conversation-info {
   flex: 1;
   overflow: hidden;
+  min-width: 0;
 }
-
 .conversation-name {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
+  color: var(--cw-text);
   margin-bottom: 4px;
 }
-
 .conversation-last {
-  font-size: 12px;
-  color: #909399;
+  font-size: 12.5px;
+  color: var(--cw-text-3);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1726,43 +1762,50 @@ onBeforeUnmount(() => {
   flex: 1;
   overflow: hidden;
 }
-
 .user-name {
   font-size: 14px;
-  color: #303133;
+  color: var(--cw-text);
   margin-bottom: 2px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* 聊天标题栏 */
 .chat-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
+.chat-header > span:first-child {
+  font-weight: 600;
+  color: var(--cw-text);
+  font-size: 15px;
+}
 
+/* 消息区背景（不单调的浅灰 + 微点） */
 .chat-container {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
 }
-
 .message-list {
   flex: 1;
   overflow-y: auto;
-  padding: 20px;
-  background-color: #f5f7fa;
+  padding: 24px 28px;
+  background-color: #fbfcfd;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  background-size: 20px 20px;
   min-height: 0;
 }
 
 .message-item {
   display: flex;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
+  align-items: flex-end;
 }
-
 .message-item.self {
   flex-direction: row-reverse;
 }
@@ -1772,7 +1815,6 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
 }
-
 .message-item.self .message-content {
   align-items: flex-end;
 }
@@ -1780,110 +1822,118 @@ onBeforeUnmount(() => {
 .message-meta {
   display: flex;
   gap: 8px;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
   font-size: 12px;
-  color: #909399;
+  color: var(--cw-text-4);
 }
-
 .message-item.self .message-meta {
   flex-direction: row-reverse;
 }
 
+/* ===== 消息气泡（ChatWork 风格） ===== */
 .message-bubble {
   background-color: #ffffff;
-  padding: 10px 14px;
-  border-radius: 8px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  border-top-left-radius: 4px;            /* AI/他人：左上角小切角指向头像 */
   word-break: break-word;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 8px -3px rgba(15, 23, 42, 0.1),
+              0 1px 2px rgba(15, 23, 42, 0.04);
+  border: 1px solid rgba(226, 232, 240, 0.6);
+  color: var(--cw-text-2);
+  max-width: 100%;
+  line-height: 1.65;
 }
-
 .message-item.self .message-bubble {
-  background-color: #409eff;
+  background: linear-gradient(135deg, var(--cw-primary-light) 0%, var(--cw-primary) 100%);
   color: #ffffff;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 4px;        /* 自己：右上角切角 */
+  box-shadow: 0 8px 20px -6px rgba(13, 148, 136, 0.55);
+  border: none;
 }
 
 .text-message {
-  line-height: 1.5;
+  line-height: 1.65;
   white-space: pre-wrap;
+  font-size: 14.5px;
 }
 
 .image-message {
   max-width: 300px;
-  border-radius: 4px;
+  border-radius: 14px;
+  margin: -4px 0;
 }
 
+/* ===== 输入区 ===== */
 .message-input-area {
-  border-top: 1px solid #dcdfe6;
-  padding: 16px;
+  border-top: 1px solid var(--cw-border-soft);
+  padding: 16px 20px 20px;
   background-color: #ffffff;
 }
-
 .input-toolbar {
   display: flex;
   align-items: center;
-  margin-bottom: 12px;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--cw-text-3);
 }
-
 .input-box {
   display: flex;
   gap: 12px;
   align-items: flex-end;
 }
-
 .input-box :deep(.el-textarea) {
   flex: 1;
 }
-
-/* 用户选择对话框样式 */
-.selected-users {
-  margin-bottom: 16px;
-  padding: 12px;
-  background-color: #f5f7fa;
-  border-radius: 4px;
-  min-height: 40px;
+.input-box :deep(.el-textarea__inner) {
+  border-radius: 16px !important;
+  padding: 10px 16px !important;
+  min-height: 60px !important;
+  line-height: 1.55 !important;
+  resize: none;
+}
+.input-box :deep(.el-button) {
+  height: 44px;
 }
 
+/* 用户选择对话框 */
+.selected-users {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  background-color: var(--cw-primary-50);
+  border-radius: 14px;
+  min-height: 40px;
+}
 .user-list {
   max-height: 400px;
   overflow-y: auto;
 }
-
 .user-item {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px;
+  padding: 10px 12px;
   cursor: pointer;
-  border-radius: 4px;
-  transition: all 0.2s;
-  position: relative;
+  border-radius: 10px;
+  transition: background-color 0.15s ease;
 }
-
 .user-item:hover {
-  background-color: #f5f7fa;
+  background-color: #f1f5f9;
 }
-
 .user-item.selected {
-  background-color: #ecf5ff;
-  border-left: 3px solid #409eff;
+  background: linear-gradient(90deg, rgba(13,148,136,0.14), rgba(13,148,136,0.04));
+  outline: 1px solid rgba(13,148,136,0.25);
 }
-
 .check-icon {
   margin-left: auto;
-  color: #409eff;
+  color: var(--cw-primary);
   font-size: 18px;
 }
-
-.user-name {
-  font-size: 14px;
-  color: #303133;
-  flex: 1;
-}
-
 .empty-text {
   text-align: center;
   padding: 40px 0;
-  color: #909399;
+  color: var(--cw-text-4);
   font-size: 14px;
 }
 
@@ -1892,38 +1942,38 @@ onBeforeUnmount(() => {
   position: absolute;
   left: 0;
   right: 50px;
-  background: white;
-  border: 1px solid #dcdfe6;
-  border-radius: 4px;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-  max-height: 200px;
+  bottom: 60px;
+  background: #ffffff;
+  border: 1px solid var(--cw-border);
+  border-radius: 14px;
+  box-shadow: var(--cw-shadow-lg);
+  max-height: 240px;
   overflow-y: auto;
   z-index: 1000;
+  padding: 6px;
 }
-
 .mention-item {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 12px;
+  padding: 8px 10px;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: background-color 0.15s ease;
+  border-radius: 8px;
 }
-
 .mention-item:hover,
 .mention-item.active {
-  background-color: #f5f7fa;
+  background-color: var(--cw-primary-50);
+  color: var(--cw-primary-dark);
 }
-
 .mention-name {
   font-size: 14px;
-  color: #303133;
+  color: var(--cw-text);
 }
-
 .mention-empty {
-  padding: 12px;
+  padding: 14px;
   text-align: center;
-  color: #909399;
+  color: var(--cw-text-4);
   font-size: 13px;
 }
 </style>

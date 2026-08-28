@@ -274,9 +274,13 @@ public class ApprovalServiceImpl implements ApprovalService {
             // 我提交的：查询申请人是当前用户的记录
             approvalPage = approvalRepository.findByUserId(currentUserId, pageable);
         } else if (optionType == ApprovalOptionType.AUDIT) {
-            // 待我审批的：查询当前审批人是当前用户且状态为处理中的记录
-            approvalPage = approvalRepository.findByApprovalIdAndStatus(
-                    currentUserId, ApprovalStatus.PROCESSED.getValue(), pageable);
+            // 待我审批的：查询当前审批人是当前用户 且 状态=未开始(0)+处理中(1)
+            // 修复 2026-08：种子数据中新增的审批常以 NOT_STARTED(0) 写入，之前只按 PROCESSED(1) 过滤会漏 0 → 列表空白
+            List<Integer> pendingStatuses = Arrays.asList(
+                    ApprovalStatus.NOT_STARTED.getValue(),
+                    ApprovalStatus.PROCESSED.getValue()
+            );
+            approvalPage = approvalRepository.findByApprovalIdAndStatusIn(currentUserId, pendingStatuses, pageable);
         } else {
             // 默认查询与我相关的所有审批
             approvalPage = approvalRepository.findByParticipationContaining(currentUserId, pageable);

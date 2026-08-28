@@ -48,11 +48,14 @@ spring:
       name: ${APP_ADMIN_USER:admin}
       password: ${APP_ADMIN_PASSWORD:admin}
 
-  # Spring AI DashScope 配置（API Key 从环境变量注入，切勿提交真实密钥）
+  # Spring AI（通过百炼 OpenAI 兼容接口对接 qwen3.x/qwen3.7-embedding 等模型）
+  # Base URL: 北京地域 https://dashscope.aliyuncs.com/compatible-mode/v1
+  # 百炼官方长期支持此接口，兼容 /chat/completions（含 tools/function calling、stream）和 /embeddings。
   ai:
-    dashscope:
+    openai:
       api-key: ${DASHSCOPE_API_KEY:}
-      base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+      # 注意：Spring AI OpenAI starter 会自动再拼上 /v1/chat/completions，所以 base-url 写至 /compatible-mode 为止即可（不能多写/v1）
+      base-url: https://dashscope.aliyuncs.com/compatible-mode
       chat:
         options:
           model: qwen-max

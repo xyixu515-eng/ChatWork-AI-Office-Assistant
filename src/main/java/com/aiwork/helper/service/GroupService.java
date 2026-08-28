@@ -1,5 +1,7 @@
 package com.aiwork.helper.service;
 
+import com.aiwork.helper.dto.response.GroupResponse;
+
 import java.util.List;
 
 public interface GroupService {
@@ -46,6 +48,21 @@ public interface GroupService {
      * @param userIds 用户ID列表
      */
     void addMembers(String groupId, List<String> userIds);
+
+    /**
+     * 保存/更新群基本信息（群名、创建者等 meta）
+     * @param groupId   群ID
+     * @param groupName 群名称
+     * @param creatorId 创建者用户ID
+     */
+    void saveGroupMeta(String groupId, String groupName, String creatorId);
+
+    /**
+     * 查询当前用户加入的所有群（含基本信息+成员ID列表）
+     * @param userId 用户ID
+     * @return 群信息列表
+     */
+    List<GroupResponse> listGroupsByUser(String userId);
 }
 
 

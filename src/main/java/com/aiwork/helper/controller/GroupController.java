@@ -33,6 +33,9 @@ public class GroupController {
         log.info("创建群聊: groupId={}, groupName={}, creatorId={}, memberCount={}",
                 request.getGroupId(), request.getGroupName(), userId, request.getMemberIds().size());
 
+        // 保存群基本信息（群名/创建者）
+        groupService.saveGroupMeta(request.getGroupId(), request.getGroupName(), userId);
+
         // 将创建者也添加到群成员中
         groupService.addMember(request.getGroupId(), userId);
 
@@ -40,6 +43,18 @@ public class GroupController {
         groupService.addMembers(request.getGroupId(), request.getMemberIds());
 
         return Result.ok();
+    }
+
+    /**
+     * 查询当前登录用户加入的所有群（含基本信息 + 成员ID列表）
+     * GET /v1/group/mine
+     */
+    @GetMapping("/mine")
+    public Result<List<GroupResponse>> mine() {
+        String userId = SecurityUtils.getCurrentUserId();
+        log.debug("查询我的群列表: userId={}", userId);
+        List<GroupResponse> groups = groupService.listGroupsByUser(userId);
+        return Result.ok(groups);
     }
 
     /**

@@ -124,7 +124,8 @@ export interface GoOut {
 
 export interface Approval {
   id: string
-  user?: ApprovalUser
+  userId?: string // 申请人用户ID（创建审批提交给后端的字段）
+  user?: ApprovalUser // 列表/详情接口返回的申请人信息（只读）
   no: string
   type: number // 1=请假，2=补卡，3=外出
   status: number // 0=待审批，1=已通过，2=已拒绝，3=已撤销

@@ -15,6 +15,11 @@ public interface GroupMemberRepository extends MongoRepository<GroupMember, Stri
     List<GroupMember> findByGroupId(String groupId);
 
     /**
+     * 批量按群ID查找成员关联（用于一次拉多个群的成员列表）
+     */
+    List<GroupMember> findByGroupIdIn(List<String> groupIds);
+
+    /**
      * 根据用户ID查找所有群关联
      */
     List<GroupMember> findByUserId(String userId);

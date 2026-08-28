@@ -25,6 +25,18 @@ public interface ApprovalRepository extends MongoRepository<Approval, String> {
     Page<Approval> findByApprovalIdAndStatus(String approvalId, Integer status, Pageable pageable);
 
     /**
+     * 根据当前审批人ID和状态集合查找审批列表（待我审批 = 未开始 NOT_STARTED + 处理中 PROCESSED）
+     * 2026-08 修复：种子审批初始化时会同时出现 NOT_STARTED(0) 和 PROCESSED(1)，两者都属于"待主管审批"可见范畴，
+     * 之前仅按 PROCESSED(1) 单值过滤导致 0 的被漏过滤→列表空白
+     */
+    Page<Approval> findByApprovalIdAndStatusIn(String approvalId, List<Integer> statuses, Pageable pageable);
+
+    /**
+     * 统计用户的待审批数量（含 未开始 + 处理中，用于 dashboard 卡片与 tab 徽标）
+     */
+    Long countByApprovalIdAndStatusIn(String approvalId, List<Integer> statuses);
+
+    /**
      * 根据审批编号查找
      */
     Approval findByNo(String no);

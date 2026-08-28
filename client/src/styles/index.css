@@ -1,90 +1,264 @@
-/* 全局样式 */
-/* ChatWork 品牌主题：teal 青绿主色调 */
+/* ==========================================================================
+   ChatWork — Global design tokens (Joye 级品牌质感)
+   --------------------------------------------------------------------------
+   Teal 青绿主色 + 浅灰背景 + 大圆角 + 胶囊按钮 + 柔和阴影
+   ========================================================================== */
+
 :root {
+  /* Primary teal palette */
   --cw-primary: #0d9488;
   --cw-primary-light: #14b8a6;
   --cw-primary-dark: #0f766e;
+  --cw-primary-50:  #f0fdfa;
+  --cw-primary-100: #ccfbf1;
+  --cw-primary-200: #99f6e4;
 
-  /* Element Plus 主色覆盖 */
+  /* Neutral grays (closer to Tailwind slate) */
+  --cw-bg:          #f5f7f9;
+  --cw-surface:     #ffffff;
+  --cw-border:      #e5e7eb;
+  --cw-border-soft: #f1f3f5;
+  --cw-text:        #0f172a;
+  --cw-text-2:      #334155;
+  --cw-text-3:      #64748b;
+  --cw-text-4:      #94a3b8;
+
+  /* Shape */
+  --cw-radius-xs: 6px;
+  --cw-radius-sm: 10px;
+  --cw-radius-md: 14px;      /* card / bubble */
+  --cw-radius-lg: 20px;      /* big panels */
+  --cw-radius-pill: 9999px;  /* buttons */
+
+  /* Shadow */
+  --cw-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --cw-shadow-md: 0 4px 10px rgba(15, 23, 42, 0.05), 0 2px 4px rgba(15, 23, 42, 0.04);
+  --cw-shadow-lg: 0 18px 40px -12px rgba(13, 148, 136, 0.18), 0 6px 16px rgba(15, 23, 42, 0.06);
+
+  /* Spacing rhythm */
+  --cw-gutter: 24px;
+
+  /* ===== Element Plus overrides (全局生效，所有组件统一) ===== */
   --el-color-primary: #0d9488;
-  --el-color-primary-light-3: #4ab5ac;
-  --el-color-primary-light-5: #86d2cd;
-  --el-color-primary-light-7: #b3e3e0;
-  --el-color-primary-light-8: #cdecea;
-  --el-color-primary-light-9: #e5f4f3;
-  --el-color-primary-dark-2: #0f766e;
+  --el-color-primary-light-3: #3fb5ab;
+  --el-color-primary-light-4: #64c4bc;
+  --el-color-primary-light-5: #88d2cd;
+  --el-color-primary-light-6: #aaddda;
+  --el-color-primary-light-7: #c2e7e4;
+  --el-color-primary-light-8: #daf0ee;
+  --el-color-primary-light-9: #f0f9f8;
+  --el-color-primary-dark-2: #0b7a70;
+
+  --el-border-radius-base: 10px;
+  --el-border-radius-small: 6px;
+  --el-border-radius-round: 9999px;
+  --el-border-color: #e5e7eb;
+  --el-border-color-light: #f1f3f5;
+  --el-border-color-lighter: #f6f8fa;
+  --el-fill-color-blank: #ffffff;
+  --el-text-color-primary: #0f172a;
+  --el-text-color-regular: #334155;
+  --el-text-color-secondary: #64748b;
+  --el-text-color-placeholder: #94a3b8;
+  --el-bg-color-page: #f5f7f9;
+  --el-font-size-base: 14.5px;
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/* ==========================================================================
+   Base + fonts
+   ========================================================================== */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 html,
 body,
 #app {
   width: 100%;
   height: 100%;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-/* 滚动条样式 */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+body {
+  font-family: system-ui,
+               -apple-system,
+               BlinkMacSystemFont,
+               'Segoe UI',
+               'PingFang SC',
+               'Hiragino Sans GB',
+               'Microsoft YaHei UI',
+               'Microsoft YaHei',
+               sans-serif;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--cw-text);
+  background: var(--cw-bg);
 }
 
+/* Select */
+::selection { background: var(--cw-primary-200); color: var(--cw-primary-dark); }
+
+/* ==========================================================================
+   Element Plus 组件级全局微调（无需 scoped，全站统一样式）
+   ========================================================================== */
+
+/* —— Buttons: capsule + soft shadow —— */
+.el-button {
+  border-radius: var(--cw-radius-pill) !important;
+  font-weight: 500 !important;
+  padding: 10px 22px !important;
+  transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease !important;
+}
+.el-button--primary {
+  box-shadow: 0 6px 14px -6px rgba(13,148,136,.55) !important;
+  border: none !important;
+}
+.el-button--primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -6px rgba(13,148,136,.65) !important;
+}
+.el-button--default { border-color: var(--cw-border); }
+.el-button--small { padding: 6px 14px !important; }
+.el-button--large { padding: 14px 28px !important; }
+
+/* —— Input: larger radius + focus teal ring —— */
+.el-input__wrapper,
+.el-textarea__inner {
+  border-radius: var(--cw-radius-sm) !important;
+  box-shadow: 0 0 0 1px var(--cw-border) inset !important;
+  transition: box-shadow .15s ease !important;
+  padding: 2px 14px !important;
+}
+.el-input__wrapper.is-focus,
+.el-textarea__inner:focus {
+  box-shadow: 0 0 0 2px var(--cw-primary-200),
+              0 0 0 1px var(--cw-primary) inset !important;
+}
+
+/* —— Cards: soft surface + 14 radius + light shadow —— */
+.el-card {
+  border: none !important;
+  border-radius: var(--cw-radius-md) !important;
+  box-shadow: var(--cw-shadow-sm) !important;
+  background: var(--cw-surface) !important;
+  transition: box-shadow .15s ease, transform .15s ease !important;
+}
+.el-card.is-hover-card:hover,
+.el-card[shadow='hover']:hover {
+  box-shadow: var(--cw-shadow-md) !important;
+  transform: translateY(-1px);
+}
+
+/* —— Table: no zebra lines, soft borders, 12px padding —— */
+.el-table {
+  --el-table-border-color: var(--cw-border-soft);
+  --el-table-header-bg-color: #fafbfc;
+  --el-table-row-hover-bg-color: var(--cw-primary-50);
+  border-radius: var(--cw-radius-md);
+  overflow: hidden;
+}
+.el-table :deep(.el-table__cell) {
+  padding: 14px 0 !important;
+}
+.el-table :deep(.el-table__body tr) {
+  border-bottom: 1px solid var(--cw-border-soft);
+}
+.el-table :deep(.el-table__body tr:last-child) {
+  border-bottom: none;
+}
+.el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
+  background: #ffffff !important;   /* remove zebra (clean look) */
+}
+
+/* —— Tag: rounded pill + mild border —— */
+.el-tag {
+  border-radius: var(--cw-radius-pill) !important;
+  padding: 0 12px !important;
+  height: 24px !important;
+  line-height: 22px !important;
+  font-size: 12.5px !important;
+}
+
+/* —— Badge, Avatar —— */
+.el-avatar { border-radius: var(--cw-radius-pill) !important; }
+.el-badge__content { border: none !important; }
+
+/* —— Menu item height (layout has its own, but global menu items also tall) —— */
+.el-menu-item,
+.el-sub-menu__title {
+  height: 48px !important;
+  line-height: 48px !important;
+  border-radius: 10px;
+}
+
+/* —— Pagination —— */
+.el-pagination { padding: 18px 4px 2px; }
+.el-pagination .btn-prev,
+.el-pagination .btn-next,
+.el-pager li {
+  border-radius: 8px !important;
+}
+
+/* —— Dialog —— */
+.el-dialog {
+  border-radius: var(--cw-radius-lg) !important;
+  box-shadow: var(--cw-shadow-lg) !important;
+}
+.el-dialog__header {
+  padding: 22px 24px 12px !important;
+  border-bottom: 1px solid var(--cw-border-soft);
+}
+.el-dialog__body   { padding: 16px 24px !important; }
+.el-dialog__footer { padding: 12px 24px 22px !important; }
+
+/* —— Dropdown —— */
+.el-dropdown-menu {
+  border-radius: var(--cw-radius-sm) !important;
+  box-shadow: var(--cw-shadow-md) !important;
+  border: 1px solid var(--cw-border-soft) !important;
+}
+.el-dropdown-menu__item { border-radius: 6px; margin: 2px 4px; padding: 0 10px; }
+
+/* ==========================================================================
+   Scrollbars — thin & soft
+   ========================================================================== */
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb {
-  background-color: #dcdfe6;
-  border-radius: 4px;
+  background-color: #d6dbe3;
+  border-radius: 9999px;
 }
+::-webkit-scrollbar-thumb:hover { background-color: #b8bfcb; }
+::-webkit-scrollbar-track { background: transparent; }
 
-::-webkit-scrollbar-thumb:hover {
-  background-color: #c0c4cc;
-}
+/* ==========================================================================
+   NProgress
+   ========================================================================== */
 
-::-webkit-scrollbar-track {
-  background-color: #f5f7fa;
-}
-
-/* NProgress样式调整 */
 #nprogress .bar {
-  background: var(--cw-primary) !important;
+  background: linear-gradient(90deg, var(--cw-primary-dark), var(--cw-primary-light)) !important;
   height: 3px !important;
 }
-
 #nprogress .peg {
   box-shadow: 0 0 10px var(--cw-primary), 0 0 5px var(--cw-primary) !important;
 }
 
-/* 通用工具类 */
-.flex {
-  display: flex;
-}
+/* ==========================================================================
+   Common utility helpers
+   ========================================================================== */
 
-.flex-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.flex-between {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.flex-1 {
-  flex: 1;
-}
-
-.text-ellipsis {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cursor-pointer {
-  cursor: pointer;
+.flex           { display: flex; }
+.flex-center    { display: flex; align-items: center; justify-content: center; }
+.flex-between   { display: flex; align-items: center; justify-content: space-between; }
+.flex-1         { flex: 1; min-width: 0; }
+.text-ellipsis  { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cursor-pointer { cursor: pointer; }
+.surface        { background: var(--cw-surface); border-radius: var(--cw-radius-md); box-shadow: var(--cw-shadow-sm); }
+.muted          { color: var(--cw-text-3); }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: var(--cw-radius-pill);
+  background: var(--cw-primary-50); color: var(--cw-primary-dark);
+  font-size: 12.5px; font-weight: 500;
 }

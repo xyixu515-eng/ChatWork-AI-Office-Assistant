@@ -50,3 +50,17 @@ export function removeGroupMember(groupId: string, userId: string): Promise<ApiR
     method: 'delete'
   })
 }
+
+// 查询当前登录用户加入的所有群
+export function listMyGroups(): Promise<ApiResponse<Array<{
+  groupId: string
+  groupName: string
+  memberIds: string[]
+  creatorId: string
+  createAt: number
+}>>> {
+  return request({
+    url: '/v1/group/mine',
+    method: 'get'
+  })
+}
