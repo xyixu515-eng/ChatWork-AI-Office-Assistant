@@ -213,11 +213,16 @@ sequenceDiagram
 | Redis | Redis Stack（推荐）或标准 Redis 6+ | 标准 Redis **缺 RediSearch 时知识库向量索引会跳过**，RAG 降级为语义回答无脚注 |
 | 百炼 API Key | **必需** | 在 [百炼控制台](https://bailian.console.aliyun.com/) 申请开通 qwen3.8-max 与 qwen3.7-text-embedding 两个模型 |
 
-中间件一键拉起（Docker）：
+中间件一键拉起（Docker Compose）：
 ```bash
-docker run -d --name mongodb -p 27017:27017 mongo:6
-docker run -d --name redis-stack -p 6379:6379 redis/redis-stack:latest
+docker compose up -d
 ```
+
+> 等价手动启动（Docker CLI）：
+> ```bash
+> docker run -d --name chatwork-mongodb -p 27017:27017 mongo:6
+> docker run -d --name chatwork-redis-stack -p 6379:6379 -p 8001:8001 redis/redis-stack:latest
+> ```
 
 ### 1. 写入敏感配置（已 gitignore，永不入库）
 
